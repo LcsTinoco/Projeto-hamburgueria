@@ -1,0 +1,900 @@
+%% =========================================================================
+%% DIAGRAMA DE CLASSES COMPLETO - Hamburgueria (Padroes GoF)
+%% Organizado pelos MESMOS pacotes/pastas do codigo-fonte:
+%%   com.hamburgueria.model
+%%   com.hamburgueria.Criacionais
+%%   com.hamburgueria.Estruturais
+%%   com.hamburgueria.Comportamentais.Pedidos
+%%   com.hamburgueria.Comportamentais.Outros
+%% =========================================================================
+
+classDiagram
+    direction TB
+
+    %% =====================================================================
+    %% PACOTE: com.hamburgueria.model
+    %% =====================================================================
+    namespace model {
+        class Cliente {
+            -nome : String
+            -telefone : String
+            -vip : boolean
+            +Cliente(nome, telefone, vip)
+            +Cliente(nome, telefone)
+            +getNome() String
+            +getTelefone() String
+            +isVip() boolean
+        }
+
+        class Ingrediente {
+            -nome : String
+            -preco : double
+            +Ingrediente(nome, preco)
+            +getNome() String
+            +getPreco() double
+            +equals(o) boolean
+            +hashCode() int
+        }
+
+        class ItemLinha {
+            -descricao : String
+            -preco : double
+            +ItemLinha(descricao, preco)
+            +getDescricao() String
+            +getPreco() double
+        }
+
+        class Pedido {
+            -proximoId : int $
+            -id : int
+            -cliente : Cliente
+            -itens : List~ItemLinha~
+            -observadores : List~OuvintePedido~
+            -estado : EstadoPedido
+            -desconto : double
+            +Pedido(cliente)
+            +adicionarItem(item)
+            +removerItem(item) boolean
+            +getItens() List~ItemLinha~
+            +calcularSubtotal() double
+            +calcularTotal() double
+            +aplicarDesconto(valor)
+            +getDesconto() double
+            +avancarEstado()
+            +cancelar()
+            +mudarEstado(novoEstado)
+            +getStatus() String
+            +adicionarObservador(observador)
+            +removerObservador(observador)
+            +criarMemento() PedidoMemento
+            +restaurar(memento)
+            +getId() int
+            +getCliente() Cliente
+        }
+    }
+
+    %% =====================================================================
+    %% PACOTE: com.hamburgueria.Criacionais
+    %% =====================================================================
+    namespace Criacionais {
+        class Estoque {
+            <<Singleton>>
+            -instancia : Estoque $
+            -quantidades : Map~String, Integer~
+            -Estoque()
+            +getInstance() Estoque $
+            +adicionarItem(ingrediente, quantidade)
+            +removerItem(ingrediente, quantidade)
+            +consultarQuantidade(ingrediente) int
+            +possuiDisponivel(ingrediente, quantidade) boolean
+            +reiniciar()
+        }
+
+        class Hamburguer {
+            <<Builder: Produto>>
+            -pao : String
+            -carne : String
+            -queijo : String
+            -extras : List~String~
+            -pontoDaCarne : String
+            ~Hamburguer(pao, carne, queijo, extras, pontoDaCarne)
+            +calcularPreco() double
+            +getPao() String
+            +getCarne() String
+            +getQueijo() String
+            +getExtras() List~String~
+            +getPontoDaCarne() String
+        }
+
+        class HamburguerBuilder {
+            <<Builder>>
+            -pao : String
+            -carne : String
+            -queijo : String
+            -pontoDaCarne : String
+            -extras : List~String~
+            +novo() HamburguerBuilder $
+            +comPao(pao) HamburguerBuilder
+            +comCarne(carne) HamburguerBuilder
+            +comPontoDaCarne(ponto) HamburguerBuilder
+            +comQueijo(queijo) HamburguerBuilder
+            +adicionarExtra(extra) HamburguerBuilder
+            +build() Hamburguer
+        }
+
+        class Cozinheiro {
+            <<Builder: Director>>
+            +montarXBurguerClassico() Hamburguer
+            +montarVeggieDuploQueijo() Hamburguer
+        }
+
+        class Lanche {
+            <<interface>>
+            <<FactoryMethod: Produto>>
+            +getDescricao() String
+            +getPreco() double
+        }
+
+        class XBurguer {
+            +getDescricao() String
+            +getPreco() double
+        }
+
+        class XSalada {
+            +getDescricao() String
+            +getPreco() double
+        }
+
+        class XBacon {
+            +getDescricao() String
+            +getPreco() double
+        }
+
+        class LancheFactory {
+            <<abstract>>
+            <<FactoryMethod: Creator>>
+            +criarLanche() Lanche*
+            +pedirLanche() Lanche
+        }
+
+        class XBurguerFactory {
+            +criarLanche() Lanche
+        }
+
+        class XSaladaFactory {
+            +criarLanche() Lanche
+        }
+
+        class XBaconFactory {
+            +criarLanche() Lanche
+        }
+
+        class Bebida {
+            <<interface>>
+            <<AbstractFactory: ProdutoA>>
+            +getNome() String
+            +getPreco() double
+        }
+
+        class Acompanhamento {
+            <<interface>>
+            <<AbstractFactory: ProdutoB>>
+            +getNome() String
+            +getPreco() double
+        }
+
+        class CocaCola {
+            +getNome() String
+            +getPreco() double
+        }
+
+        class SucoNatural {
+            +getNome() String
+            +getPreco() double
+        }
+
+        class BatataFrita {
+            +getNome() String
+            +getPreco() double
+        }
+
+        class SaladaDeFrutas {
+            +getNome() String
+            +getPreco() double
+        }
+
+        class CardapioFactory {
+            <<interface>>
+            <<AbstractFactory>>
+            +criarBebida() Bebida
+            +criarAcompanhamento() Acompanhamento
+        }
+
+        class CardapioFastFactory {
+            +criarBebida() Bebida
+            +criarAcompanhamento() Acompanhamento
+        }
+
+        class CardapioSaudavelFactory {
+            +criarBebida() Bebida
+            +criarAcompanhamento() Acompanhamento
+        }
+
+        class HamburguerPrototype {
+            <<interface>>
+            <<Prototype>>
+            +clonar() HamburguerPrototype
+        }
+
+        class HamburguerTemplate {
+            -nome : String
+            -pao : String
+            -carne : String
+            -extras : List~String~
+            +HamburguerTemplate(nome, pao, carne, extras)
+            +clonar() HamburguerTemplate
+            +adicionarExtra(extra)
+            +renomear(novoNome)
+            +getNome() String
+            +getPao() String
+            +getCarne() String
+            +getExtras() List~String~
+        }
+
+        class CardapioDeTemplates {
+            -templates : Map~String, HamburguerTemplate~
+            +CardapioDeTemplates()
+            +obterCopia(chave) HamburguerTemplate
+        }
+    }
+
+    %% =====================================================================
+    %% PACOTE: com.hamburgueria.Estruturais
+    %% =====================================================================
+    namespace Estruturais {
+        class Coccao {
+            <<interface>>
+            <<Bridge: Implementor>>
+            +cozinhar(item) String
+        }
+
+        class Grelha {
+            +cozinhar(item) String
+        }
+
+        class ChapaEletrica {
+            +cozinhar(item) String
+        }
+
+        class Fritadeira {
+            +cozinhar(item) String
+        }
+
+        class Preparo {
+            <<abstract>>
+            <<Bridge: Abstraction>>
+            #coccao : Coccao
+            #Preparo(coccao)
+            +preparar() String*
+        }
+
+        class PreparoHamburguer {
+            +preparar() String
+        }
+
+        class PreparoBatata {
+            +preparar() String
+        }
+
+        class ItemPedido {
+            <<interface>>
+            <<Composite: Component>>
+            +getDescricao() String
+            +getPreco() double
+            +aceitar(visitante)
+        }
+
+        class ItemSimples {
+            <<Composite: Leaf>>
+            -descricao : String
+            -preco : double
+            -calorias : int
+            +ItemSimples(descricao, preco, calorias)
+            +ItemSimples(descricao, preco)
+            +getDescricao() String
+            +getPreco() double
+            +getCalorias() int
+            +aceitar(visitante)
+        }
+
+        class Combo {
+            <<Composite>>
+            -nome : String
+            -itens : List~ItemPedido~
+            -percentualDesconto : double
+            +Combo(nome, percentualDesconto)
+            +adicionarItem(item) Combo
+            +removerItem(item)
+            +getItens() List~ItemPedido~
+            +getDescricao() String
+            +getPreco() double
+            +aceitar(visitante)
+        }
+
+        class LancheDecorator {
+            <<abstract>>
+            <<Decorator>>
+            #lancheDecorado : Lanche
+            #LancheDecorator(lancheDecorado)
+            +getPreco() double
+            +getDescricao() String
+        }
+
+        class ComBacon {
+            +getPreco() double
+            +getDescricao() String
+        }
+
+        class ComOvo {
+            +getPreco() double
+            +getDescricao() String
+        }
+
+        class ComQueijoExtra {
+            +getPreco() double
+            +getDescricao() String
+        }
+
+        class IngredienteFlyweight {
+            -nome : String
+            -calorias : int
+            -precoUnitario : double
+            +IngredienteFlyweight(nome, calorias, precoUnitario)
+            +getNome() String
+            +getCalorias() int
+            +getPrecoUnitario() double
+        }
+
+        class FabricaDeIngredientes {
+            <<Flyweight: Factory>>
+            -cache : Map~String, IngredienteFlyweight~
+            -totalDeObjetosCriados : int
+            +obterIngrediente(nome, calorias, precoUnitario) IngredienteFlyweight
+            +getTotalDeObjetosCriados() int
+            +getQuantidadeDeTiposDistintos() int
+        }
+
+        class PainelGerencial {
+            <<interface>>
+            <<Proxy: Subject>>
+            +verRelatorioFinanceiro() String
+        }
+
+        class PainelGerencialReal {
+            +verRelatorioFinanceiro() String
+        }
+
+        class PainelGerencialProxy {
+            -papelDoUsuario : String
+            -painelReal : PainelGerencialReal
+            +PainelGerencialProxy(papelDoUsuario)
+            +verRelatorioFinanceiro() String
+        }
+
+        class ProcessadorPagamento {
+            <<interface>>
+            <<Adapter: Target>>
+            +processarPagamento(valorEmReais) boolean
+        }
+
+        class PagSeguroGatewayLegado {
+            <<Adapter: Adaptee>>
+            +efetuarCobranca(valorEmCentavos) int
+        }
+
+        class PagSeguroAdapter {
+            -gatewayLegado : PagSeguroGatewayLegado
+            +PagSeguroAdapter(gatewayLegado)
+            +processarPagamento(valorEmReais) boolean
+        }
+
+        class PedidoFacade {
+            <<Facade>>
+            -estoque : Estoque
+            -cadeiaDeDescontos : ManipuladorDesconto
+            +PedidoFacade()
+            +abrirNovoPedido(cliente) Pedido
+            +adicionarItem(pedido, nomeIngrediente, preco, quantidadeNoEstoque)
+            +finalizarPedido(pedido, estrategiaPagamento) boolean
+        }
+    }
+
+    %% =====================================================================
+    %% PACOTE: com.hamburgueria.Comportamentais.Pedidos
+    %% =====================================================================
+    namespace ComportamentaisPedidos {
+        class EstadoPedido {
+            <<interface>>
+            <<State>>
+            +avancar(pedido)
+            +cancelar(pedido)
+            +getNome() String
+        }
+
+        class PedidoRecebido {
+            +avancar(pedido)
+            +cancelar(pedido)
+            +getNome() String
+        }
+
+        class PedidoEmPreparo {
+            +avancar(pedido)
+            +cancelar(pedido)
+            +getNome() String
+        }
+
+        class PedidoPronto {
+            +avancar(pedido)
+            +cancelar(pedido)
+            +getNome() String
+        }
+
+        class PedidoEntregue {
+            +avancar(pedido)
+            +cancelar(pedido)
+            +getNome() String
+        }
+
+        class PedidoCancelado {
+            +avancar(pedido)
+            +cancelar(pedido)
+            +getNome() String
+        }
+
+        class OuvintePedido {
+            <<interface>>
+            <<Observer>>
+            +atualizar(pedido, novoEstado)
+        }
+
+        class ClienteObserver {
+            -nomeCliente : String
+            -mensagensRecebidas : List~String~
+            +ClienteObserver(nomeCliente)
+            +atualizar(pedido, novoEstado)
+            +getMensagensRecebidas() List~String~
+        }
+
+        class CozinhaObserver {
+            -filaDeAvisos : List~String~
+            +atualizar(pedido, novoEstado)
+            +getFilaDeAvisos() List~String~
+        }
+
+        class EntregadorObserver {
+            -entregasDespachadas : List~String~
+            +atualizar(pedido, novoEstado)
+            +getEntregasDespachadas() List~String~
+        }
+
+        class PedidoMemento {
+            <<Memento>>
+            -itensSalvos : List~ItemLinha~
+            +PedidoMemento(itensSalvos)
+            +getItensSalvos() List~ItemLinha~
+        }
+
+        class HistoricoPedido {
+            <<Memento: Caretaker>>
+            -pilhaDeSnapshots : Deque~PedidoMemento~
+            +salvar(memento)
+            +desfazer() PedidoMemento
+            +possuiHistorico() boolean
+            +tamanho() int
+        }
+
+        class ManipuladorDesconto {
+            <<abstract>>
+            <<ChainOfResponsibility>>
+            -proximo : ManipuladorDesconto
+            +definirProximo(proximo) ManipuladorDesconto
+            +processar(pedido)
+            #aplicarDescontoSeAplicavel(pedido) boolean*
+        }
+
+        class DescontoClienteVip {
+            -PERCENTUAL : double $
+            #aplicarDescontoSeAplicavel(pedido) boolean
+        }
+
+        class DescontoPedidoGrande {
+            -VALOR_MINIMO : double $
+            -PERCENTUAL : double $
+            #aplicarDescontoSeAplicavel(pedido) boolean
+        }
+
+        class DescontoPadrao {
+            #aplicarDescontoSeAplicavel(pedido) boolean
+        }
+
+        class ComandoPedido {
+            <<interface>>
+            <<Command>>
+            +executar()
+            +desfazer()
+            +getDescricao() String
+        }
+
+        class ComandoAdicionarItem {
+            -pedido : Pedido
+            -item : ItemLinha
+            +ComandoAdicionarItem(pedido, item)
+            +executar()
+            +desfazer()
+            +getDescricao() String
+        }
+
+        class ComandoAvancarEstado {
+            -pedido : Pedido
+            +ComandoAvancarEstado(pedido)
+            +executar()
+            +desfazer()
+            +getDescricao() String
+        }
+
+        class HistoricoComandos {
+            <<Command: Invoker>>
+            -comandosExecutados : Deque~ComandoPedido~
+            +executar(comando)
+            +desfazerUltimo()
+            +quantidadeDeComandosExecutados() int
+        }
+
+        class EstrategiaPagamento {
+            <<interface>>
+            <<Strategy>>
+            +pagar(valor) boolean
+            +getDescricao() String
+        }
+
+        class PagamentoCartao {
+            -numeroCartaoMascarado : String
+            +PagamentoCartao(numeroCartaoMascarado)
+            +pagar(valor) boolean
+            +getDescricao() String
+        }
+
+        class PagamentoDinheiro {
+            -valorEntregueEmEspecie : double
+            +PagamentoDinheiro(valorEntregueEmEspecie)
+            +pagar(valor) boolean
+            +calcularTroco(valor) double
+            +getDescricao() String
+        }
+
+        class PagamentoPix {
+            +pagar(valor) boolean
+            +getDescricao() String
+        }
+
+        class Caixa {
+            <<Strategy: Context>>
+            -estrategia : EstrategiaPagamento
+            +definirFormaDePagamento(estrategia)
+            +finalizarCompra(valor) boolean
+            +getFormaDePagamentoAtual() String
+        }
+    }
+
+    %% =====================================================================
+    %% PACOTE: com.hamburgueria.Comportamentais.Outros
+    %% =====================================================================
+    namespace ComportamentaisOutros {
+        class PreparoLanche {
+            <<abstract>>
+            <<TemplateMethod>>
+            #etapasExecutadas : List~String~
+            +preparar() List~String~
+            #tostarPao()
+            #prepararProteina()*
+            #montarLanche()*
+            #precisaEmbalarParaViagem() boolean
+            #embalar()
+        }
+
+        class PreparoXBurguer {
+            #prepararProteina()
+            #montarLanche()
+        }
+
+        class PreparoXSalada {
+            #prepararProteina()
+            #montarLanche()
+        }
+
+        class PreparoLancheConsumoLocal {
+            #precisaEmbalarParaViagem() boolean
+        }
+
+        class Mediador {
+            <<interface>>
+            <<Mediator>>
+            +notificar(evento, origem)
+        }
+
+        class EstacaoGrelha {
+            -mediador : Mediador
+            +EstacaoGrelha(mediador)
+            +grelharCarne()
+        }
+
+        class EstacaoMontagem {
+            -mediador : Mediador
+            +EstacaoMontagem(mediador)
+            +montarLanche()
+        }
+
+        class EstacaoEmbalagem {
+            -mediador : Mediador
+            -pedidoEmbalado : boolean
+            +EstacaoEmbalagem(mediador)
+            +embalar()
+            +isPedidoEmbalado() boolean
+        }
+
+        class MediadorCozinha {
+            -grelha : EstacaoGrelha
+            -montagem : EstacaoMontagem
+            -embalagem : EstacaoEmbalagem
+            -logDeEventos : List~String~
+            +iniciarPreparoDoPedido()
+            +notificar(evento, origem)
+            +getLogDeEventos() List~String~
+            +pedidoFoiEmbalado() boolean
+        }
+
+        class VisitanteItem {
+            <<interface>>
+            <<Visitor>>
+            +visitar(ItemSimples)
+            +visitar(Combo)
+        }
+
+        class VisitanteCalculoCalorias {
+            -totalCalorias : int
+            +visitar(item)
+            +visitar(combo)
+            +getTotalCalorias() int
+        }
+
+        class VisitanteGeradorRecibo {
+            -recibo : StringBuilder
+            +visitar(item)
+            +visitar(combo)
+            +getRecibo() String
+        }
+
+        class Cardapio {
+            <<Iterator: Aggregate>>
+            -itens : List~ItemCardapio~
+            +adicionarItem(item)
+            +iterator() Iterator~ItemCardapio~
+            +iteradorVegetariano() Iterator~ItemCardapio~
+            +quantidadeDeItens() int
+        }
+
+        class ItemCardapio {
+            -nome : String
+            -preco : double
+            -vegetariano : boolean
+            +ItemCardapio(nome, preco, vegetariano)
+            +getNome() String
+            +getPreco() double
+            +isVegetariano() boolean
+        }
+
+        class CardapioIterator {
+            -itens : List~ItemCardapio~
+            -posicaoAtual : int
+            +CardapioIterator(itens)
+            +hasNext() boolean
+            +next() ItemCardapio
+        }
+
+        class IteradorVegetariano {
+            -itens : List~ItemCardapio~
+            -posicaoAtual : int
+            +IteradorVegetariano(itens)
+            +hasNext() boolean
+            +next() ItemCardapio
+        }
+
+        class ExpressaoPedido {
+            <<interface>>
+            <<Interpreter: AbstractExpression>>
+            +interpretar() double
+            +descrever() String
+        }
+
+        class ExpressaoIngrediente {
+            <<Interpreter: TerminalExpression>>
+            -nome : String
+            -preco : double
+            +ExpressaoIngrediente(nome, preco)
+            +interpretar() double
+            +descrever() String
+        }
+
+        class ExpressaoComposta {
+            <<Interpreter: NonterminalExpression>>
+            -partes : List~ExpressaoPedido~
+            +adicionar(parte)
+            +interpretar() double
+            +descrever() String
+            +quantidadeDeIngredientes() int
+        }
+
+        class InterpretadorPedido {
+            -TABELA_DE_PRECOS : Map~String, Double~ $
+            +interpretar(textoPedido) ExpressaoPedido
+        }
+    }
+
+    %% =====================================================================
+    %% RELACOES DENTRO DO PACOTE model
+    %% =====================================================================
+    Pedido *-- "0..*" ItemLinha : itens
+    Pedido --> Cliente : cliente
+
+    %% =====================================================================
+    %% RELACOES DENTRO DO PACOTE Criacionais
+    %% =====================================================================
+    HamburguerBuilder ..> Hamburguer : cria
+    Cozinheiro --> HamburguerBuilder : usa (Director)
+
+    Lanche <|.. XBurguer
+    Lanche <|.. XSalada
+    Lanche <|.. XBacon
+    LancheFactory <|-- XBurguerFactory
+    LancheFactory <|-- XSaladaFactory
+    LancheFactory <|-- XBaconFactory
+    LancheFactory --> Lanche : criarLanche()
+    XBurguerFactory ..> XBurguer : cria
+    XSaladaFactory ..> XSalada : cria
+    XBaconFactory ..> XBacon : cria
+
+    Bebida <|.. CocaCola
+    Bebida <|.. SucoNatural
+    Acompanhamento <|.. BatataFrita
+    Acompanhamento <|.. SaladaDeFrutas
+    CardapioFactory <|.. CardapioFastFactory
+    CardapioFactory <|.. CardapioSaudavelFactory
+    CardapioFastFactory ..> CocaCola : cria
+    CardapioFastFactory ..> BatataFrita : cria
+    CardapioSaudavelFactory ..> SucoNatural : cria
+    CardapioSaudavelFactory ..> SaladaDeFrutas : cria
+
+    HamburguerPrototype <|.. HamburguerTemplate
+    CardapioDeTemplates o-- HamburguerTemplate : templates (clona)
+
+    %% =====================================================================
+    %% RELACOES DENTRO DO PACOTE Estruturais
+    %% =====================================================================
+    Coccao <|.. Grelha
+    Coccao <|.. ChapaEletrica
+    Coccao <|.. Fritadeira
+    Preparo o-- Coccao : delega cozimento
+    Preparo <|-- PreparoHamburguer
+    Preparo <|-- PreparoBatata
+
+    ItemPedido <|.. ItemSimples
+    ItemPedido <|.. Combo
+    Combo o-- "0..*" ItemPedido : itens
+
+    LancheDecorator <|-- ComBacon
+    LancheDecorator <|-- ComOvo
+    LancheDecorator <|-- ComQueijoExtra
+    LancheDecorator o-- Lanche : lancheDecorado
+
+    FabricaDeIngredientes ..> IngredienteFlyweight : cria/reaproveita
+
+    PainelGerencial <|.. PainelGerencialReal
+    PainelGerencial <|.. PainelGerencialProxy
+    PainelGerencialProxy o-- PainelGerencialReal : delega (lazy)
+
+    ProcessadorPagamento <|.. PagSeguroAdapter
+    PagSeguroAdapter o-- PagSeguroGatewayLegado : adapta
+
+    %% =====================================================================
+    %% RELACOES DENTRO DO PACOTE Comportamentais.Pedidos
+    %% =====================================================================
+    EstadoPedido <|.. PedidoRecebido
+    EstadoPedido <|.. PedidoEmPreparo
+    EstadoPedido <|.. PedidoPronto
+    EstadoPedido <|.. PedidoEntregue
+    EstadoPedido <|.. PedidoCancelado
+    PedidoRecebido --> PedidoEmPreparo : avancar()
+    PedidoEmPreparo --> PedidoPronto : avancar()
+    PedidoPronto --> PedidoEntregue : avancar()
+    PedidoRecebido --> PedidoCancelado : cancelar()
+
+    OuvintePedido <|.. ClienteObserver
+    OuvintePedido <|.. CozinhaObserver
+    OuvintePedido <|.. EntregadorObserver
+
+    ManipuladorDesconto <|-- DescontoClienteVip
+    ManipuladorDesconto <|-- DescontoPedidoGrande
+    ManipuladorDesconto <|-- DescontoPadrao
+    ManipuladorDesconto --> ManipuladorDesconto : proximo
+
+    ComandoPedido <|.. ComandoAdicionarItem
+    ComandoPedido <|.. ComandoAvancarEstado
+    HistoricoComandos o-- ComandoPedido : comandosExecutados
+    HistoricoPedido o-- PedidoMemento : pilhaDeSnapshots
+
+    EstrategiaPagamento <|.. PagamentoCartao
+    EstrategiaPagamento <|.. PagamentoPix
+    EstrategiaPagamento <|.. PagamentoDinheiro
+    Caixa o-- EstrategiaPagamento : estrategia
+
+    %% =====================================================================
+    %% RELACOES DENTRO DO PACOTE Comportamentais.Outros
+    %% =====================================================================
+    PreparoLanche <|-- PreparoXBurguer
+    PreparoLanche <|-- PreparoXSalada
+    PreparoXBurguer <|-- PreparoLancheConsumoLocal
+
+    Mediador <|.. MediadorCozinha
+    MediadorCozinha o-- EstacaoGrelha
+    MediadorCozinha o-- EstacaoMontagem
+    MediadorCozinha o-- EstacaoEmbalagem
+    EstacaoGrelha --> Mediador : notifica
+    EstacaoMontagem --> Mediador : notifica
+    EstacaoEmbalagem --> Mediador : notifica
+
+    VisitanteItem <|.. VisitanteCalculoCalorias
+    VisitanteItem <|.. VisitanteGeradorRecibo
+
+    Cardapio o-- "0..*" ItemCardapio : itens
+    Cardapio ..> CardapioIterator : cria
+    Cardapio ..> IteradorVegetariano : cria
+
+    ExpressaoPedido <|.. ExpressaoIngrediente
+    ExpressaoPedido <|.. ExpressaoComposta
+    ExpressaoComposta o-- "0..*" ExpressaoPedido : partes
+    InterpretadorPedido ..> ExpressaoComposta : monta
+    InterpretadorPedido ..> ExpressaoIngrediente : cria tokens
+
+    %% =====================================================================
+    %% RELACOES ENTRE PACOTES (dependencias cruzadas)
+    %% =====================================================================
+    %% model -> Comportamentais.Pedidos
+    Pedido o-- EstadoPedido : estado (STATE)
+    Pedido o-- "0..*" OuvintePedido : observadores (OBSERVER)
+    Pedido ..> PedidoMemento : criarMemento() (MEMENTO - Originator)
+    PedidoRecebido ..> Pedido : altera estado de
+    PedidoEmPreparo ..> Pedido : altera estado de
+    PedidoPronto ..> Pedido : altera estado de
+    ClienteObserver ..> Pedido : observa
+    CozinhaObserver ..> Pedido : observa
+    EntregadorObserver ..> Pedido : observa
+    ComandoAdicionarItem --> Pedido : opera sobre
+    ComandoAvancarEstado --> Pedido : opera sobre
+    DescontoClienteVip ..> Pedido : aplica desconto
+    DescontoPedidoGrande ..> Pedido : aplica desconto
+    DescontoPadrao ..> Pedido : aplica desconto
+    PedidoMemento o-- "0..*" ItemLinha : itensSalvos
+
+    %% Estruturais -> Criacionais
+    LancheDecorator ..|> Lanche : implementa
+
+    %% Estruturais -> Comportamentais.Outros (Visitor no Composite)
+    ItemPedido ..> VisitanteItem : aceitar(visitante)
+    VisitanteItem ..> ItemSimples : visita
+    VisitanteItem ..> Combo : visita
+
+    %% Estruturais.PedidoFacade -> Criacionais, Comportamentais.Pedidos, model
+    PedidoFacade --> Estoque : usa (SINGLETON)
+    PedidoFacade --> ManipuladorDesconto : usa (CHAIN)
+    PedidoFacade ..> EstrategiaPagamento : usa (STRATEGY)
+    PedidoFacade --> Pedido : orquestra
